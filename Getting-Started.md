@@ -66,7 +66,7 @@ Alright, we have added a few bits here. Let's explain them in order.
 
 Instead of developing an in-house solution for creating TUIs, akevitt makes use of [tview](https://github.com/rivo/tview/). tview is used as it would be used for creating a non-networked TUI program, because all akevitt does is transmit the windows to clients. It is imported separately because akevitt is essentially UI-agnostic, so tview can be treated more like a plugin rather than a strict dependency of akevitt.
 
-The other great thing result from this choice is, of course, that if you need to develop TUIs for your MUD, which you most likely will, then you can refer to the most popular library in the Go ecosystem for this task. No need to refer to our patchy implementation and documentation. Just head over to their project to have all your UI needs met!
+The other great result from this choice is, of course, that if you need to develop TUIs for your MUD, which you most likely will, then you can refer to the most popular library in the Go ecosystem for this task. No need to refer to our patchy implementation and documentation. Just head over to their project to have all your UI needs met!
 
 With that in mind, and continuing from the above code: the `root()` function is what will be displayed to anyone who connects to our server. It is a tview window, `TextView`, created from `NewTextView()` and with contents set through its `SetText()` method. Of course, it is a "Hello, world!" program.
 
