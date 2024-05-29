@@ -57,7 +57,7 @@ func root(engine *akevitt.Akevitt, session *akevitt.ActiveSession) tview.Primiti
 Alright, we have added a few bits here. Let's explain them in order.
 
 1. **`github.com/IvanKorchmit/akevitt/plugins`** is the package for akevitt containing plugins. They are all optional, but they offer many functions that will be widely considered essential in any MUD, such as message transmission to other players.
-2. **`github.com/rivo/tview`** is a library for rendering TUIs. We will get more into it later, and why it is a separate package instead of being bundled with akevitt to reduce boilerplate code.
+2. **`github.com/rivo/tview`** is a library for rendering TUIs. We will get more into it later, and why it is a separate package instead of being bundled with akevitt to reduce seemingly boilerplate code.
 3. **`AddPlugin(plugins.NewMessagePlugin(false, nil, "")).`** is, as you would expect, a function that extends engine features. In this example we have the `NewMessagePlugin()` function which creates an instance of the `MessagePlugin`. It provides a chatlog, sending message hooks, and other essential functions needed to have a messaging system in a MUD. The function and its arguments are explained in relevant documentation, but let's go ahead with our example.
 4. **`UseRootUI(root).`** is what is displayed to the player when the player connects to the akevitt server. Anything can be displayed, whether a MOTD or menu, so it is essentially the entry point into the server. Most likely, you would want to have a registration/login menu here.
 5. Lastly, **`Finish()`** is what transforms the engine according to what we did above. It returns the engine, and allows us to run it. We can then run the `Run()` function to start our server.
