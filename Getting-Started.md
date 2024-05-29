@@ -1,78 +1,69 @@
-In this _Getting Started_ guide, we will go from start to finish of installing akevitt and developing a very simple, minimal MUD. However, this should give you an idea of how to use akevitt to create more or less any MUD you can imagine.
+In this _Getting Started_ guide, we will go from start to finish of installing akevitt and developing a very simple, minimal MUD. This should give you an idea of how to use akevitt to create more or less any MUD you can imagine.
 
 # Setting up akevitt
 
-First things first, we start a new project in Go. Make a new directory, and run `go mod init github.com/USERNAME/YOUR_MUD_NAME`, or however else you wish to initialise the project.
+First things first, we start a new project in Go. Make a new directory, and run `go mod init github.com/USERNAME/YOUR_MUD_NAME`, or however else you wish to initialise the project. If you are new to Go: this is a standard way of initiating a project, in Go.
 
 Next, run `go get github.com/IvanKorchmit/akevitt`. akevitt is a library, since the engine elements do not need to be used directly. With its API, you can achieve almost everything you need.
 
 # Making our first file
 
-So far, pretty standard Go. Make a new file, `main.go`. Note that as of v0.2.2, there is some boilerplate we need to insert, which will be removed in a coming version. The boilerplate code is the following:
+So far, pretty standard Go. Make a new file, `main.go`. We add the following content:
 
 ```go
 package main
 
 import (
-  "akevitt"
+  "github.com/IvanKorchmit/akevitt"
 )
 
-type Session struct {
-  account *akevitt.Account
-  app *tview.Application
-}
-
-func (sess *Session) GetAccount() *akevitt.Account {
-  return sess.account
-}
-
-func (sess *Session) SetAccount(acc *akevitt.Account) {
-  sess.account = acc
-}
-
-func (sess *Session) GetApplication() *tview.Application {
-  return sess.app
-}
-
-func (sess *Session) SetApplication(app *tview.Application) {
-  sess.app = app
-}
-```
-
-With that out of the way, let's move onto configuring our new akevitt instance. To do that, add the following in your `main()` function:
-
-```go
 func main() {
-  engine := akevitt.NewEngine()
+  app := akevitt.NewEngine()
 }
 ```
 
-`akevitt.NewEngine()` initialises the akevitt engine, as you would expect. It is kept simple, and `NewEngine` implements many methods, through which you configure the entirety of akevitt and add functionality. We will go through the most essential ones here.
+With `app := akevitt.NewEngine()` we make a new instance of an engine builder; it is not itself the engine. `NewEngine()` creates the engine builder which allows you to build the features for the instance, step by step, by chaining methods. This engine is, as you would expect, what constitutes akevitt and the root of your game. By itself, the engine does not do much, so let's add more to it.
 
-# Configuring our instance
-
-## `UseDBPath`
-
-First `NewEngine` method we will look at is `UseDBPath()`. It looks like this:
+## Adding plugins
 
 ```go
-akevitt.NewEngine().UseDBPath("data/database.db")
+package main
+
+import (
+  "log"
+  "github.com/IvanKorchmit/akevitt"
+  "github.com/IvanKorchmit/akevitt/plugins"
+  "github.com/rivo/tview"
+)
+
+func main() {
+  app := akevitt.
+    NewEngine().
+    AddPlugin(plugins.NewMessagePlugin(false, nil, "")).
+    UseRootUI(root).
+    Finish()
+  log.Fatal(app.Run())
+}
+
+func root(engine *akevitt.Akevitt, session *akevitt.ActiveSession) tview.Primitive {
+  tv := tview.NewTextView().SetText("Hello from Akevitt!")
+
+  return tv
+}
 ```
 
-This will dictate where our database is stored, relative to the executable, which holds all the game data. Accounts, characters, and other `GObjects` are in this one database. It is all managed through the use of Bolt, a Go library, that is included in akevitt. No external dependencies like SQLite are required. If no custom `UseDBPath` is specified, the default is `data/database.db`.
+Alright, we have added a few bits here. Let's explain them in order.
 
-## `UseOnMessage`
+1. **`github.com/IvanKorchmit/akevitt/plugins`** is the package for akevitt containing plugins. They are all optional, but they offer many functions that will be widely considered essential in any MUD, such as message transmission to other players.
+2. **`github.com/rivo/tview`** is a library for rendering TUIs. We will get more into it later, and why it is a separate package instead of being bundled with akevitt to reduce boilerplate code.
+3. **`AddPlugin(plugins.NewMessagePlugin(false, nil, "")).`** is, as you would expect, a function that extends engine features. In this example we have the `NewMessagePlugin()` function which creates an instance of the `MessagePlugin`. It provides a chatlog, sending message hooks, and other essential functions needed to have a messaging system in a MUD. The function and its arguments are explained in relevant documentation, but let's go ahead with our example.
+4. **`UseRootUI(root).`** is what is displayed to the player when the player connects to the akevitt server. Anything can be displayed, whether a MOTD or menu, so it is essentially the entry point into the server. Most likely, you would want to have a registration/login menu here.
+5. Lastly, **`Finish()`** is what transforms the engine according to what we did above. It returns the engine, and allows us to run it. We can then run the `Run()` function to start our server.
 
-```go
-akevitt.NewEngine().UseOnMessage(ExampleFunction)
-```
+## Displaying something
 
-`UseOnMessage` is an engine hook. Like hooks in other types of game engines, a hook executes a function when a certain event in the engine occurs. In the case of `UseOnMessage`, the function is run whenever a player sends a message. There are other hooks available in the engine, such as `UseOnDialogue`. In the example above, we bind a function called `ExampleFunction` to execute whenever a message is sent.
+Instead of developing an in-house solution for creating TUIs, akevitt makes use of [tview](https://github.com/rivo/tview/). tview is used as it would be used for creating a non-networked TUI program, because all akevitt does is transmit the windows to clients. It is imported separately because akevitt is essentially UI-agnostic, so tview can be treated more like a plugin rather than a strict dependency of akevitt.
 
-## `UseRegisterCommand`
+The other great thing result from this choice is, of course, that if you need to develop TUIs for your MUD, which you most likely will, then you can refer to the most popular library in the Go ecosystem for this task. No need to refer to our patchy documentation. Just head over to their project to have all your UI needs met.
 
-```go
-akevitt.NewEngine().UseRegisterCommand("say", say)
-```
-
-With this, you can include a command for players to use.
+With that in mind, and continuing from the above code: the `root()` function is what will be displayed to anyone who connects to our server. It is a tview window, `TextView`, created from `NewTextView()` and with contents set through its `SetText()` method. Of course, it is a "Hello, world!" program.
