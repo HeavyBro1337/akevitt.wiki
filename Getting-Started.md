@@ -37,10 +37,12 @@ import (
 )
 
 func main() {
+  spawn := akevitt.Room{}
   app := akevitt.
     NewEngine().
     AddPlugin(plugins.NewMessagePlugin(false, nil, "")).
     UseRootUI(root).
+    UseSpawnRoom(&spawn).
     Finish()
   log.Fatal(app.Run())
 }
