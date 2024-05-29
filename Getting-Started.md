@@ -6,7 +6,7 @@ First things first, we start a new project in Go. Make a new directory, and run 
 
 Next, run `go get github.com/IvanKorchmit/akevitt`. akevitt is a library, since the engine elements do not need to be used directly. With its API, you can achieve almost everything you need.
 
-# Making our first file
+# Serving our first server
 
 So far, pretty standard Go. Make a new file, `main.go`. We add the following content:
 
@@ -69,3 +69,5 @@ Instead of developing an in-house solution for creating TUIs, akevitt makes use 
 The other great thing result from this choice is, of course, that if you need to develop TUIs for your MUD, which you most likely will, then you can refer to the most popular library in the Go ecosystem for this task. No need to refer to our patchy documentation. Just head over to their project to have all your UI needs met.
 
 With that in mind, and continuing from the above code: the `root()` function is what will be displayed to anyone who connects to our server. It is a tview window, `TextView`, created from `NewTextView()` and with contents set through its `SetText()` method. Of course, it is a "Hello, world!" program.
+
+## Connecting to the server
