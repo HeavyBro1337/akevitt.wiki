@@ -77,4 +77,4 @@ With that in mind, and continuing from the above code: the `root()` function is 
 
 In order to connect to the server, your client must use the key, even if it's not server related. Otherwise, it will not let you in, because of `permission denied (public key)`
 
-If you're running the server locally, you can simply run `ssh -p 2222 localhost`
+If you're running the server locally, you can simply run `ssh -p 2222 localhost` and see the result.
