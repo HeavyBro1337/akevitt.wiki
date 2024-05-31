@@ -39,7 +39,7 @@ import (
 )
 
 func main() {
-  spawn := akevitt.Room{}
+  spawn := akevitt.Room{} // The room placeholder, must be provided to the engine, otherwise it will not run.
   app := akevitt.
     NewEngine().
     AddPlugin(plugins.NewMessagePlugin(false, nil, "")).
