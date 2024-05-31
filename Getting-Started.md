@@ -44,6 +44,7 @@ func main() {
     NewEngine().
     AddPlugin(plugins.NewMessagePlugin(false, nil, "")).
     UseRootUI(root).
+    UseBind(":2222"). // Bind engine instance to 0.0.0.0:2222
     UseSpawnRoom(&spawn).
     Finish()
   log.Fatal(app.Run())
@@ -73,3 +74,7 @@ The other great result from this choice is, of course, that if you need to devel
 With that in mind, and continuing from the above code: the `root()` function is what will be displayed to anyone who connects to our server. It is a tview window, `TextView`, created from `NewTextView()` and with contents set through its `SetText()` method. Of course, it is a "Hello, world!" program.
 
 ## Connecting to the server
+
+In order to connect to the server, your client must use the key, even if it's not server related. Otherwise, it will not let you in, because of `permission denied (public key)`
+
+If you're running the server locally, you can simply run `ssh -p 2222 localhost`
