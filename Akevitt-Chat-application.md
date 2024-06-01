@@ -56,4 +56,5 @@ And let's breakdown each line in order
 
 ```go
 message := akevitt.FetchPluginUnsafe[*plugins.MessagePlugin](engine)
-``` what it does, essentially fetches the plugin based on type and returns it back. `Unsafe` means, panic if that plugin is not present.
+``` 
+what it does, essentially fetches the plugin based on type and returns it back. `Unsafe` means, panic if that plugin is not present.
