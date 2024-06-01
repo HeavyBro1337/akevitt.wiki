@@ -31,22 +31,29 @@ func root(engine *akevitt.Akevitt, session *akevitt.ActiveSession) tview.Primiti
 }
 ```
 
-Replace everything with the following code inside `root` function.
+Replace `root` function with the following code.
+```go
+func root(engine *akevitt.Akevitt, session *akevitt.ActiveSession) tview.Primitive {
+	message := akevitt.FetchPluginUnsafe[*plugins.MessagePlugin](engine)
+	input := tview.NewInputField()
+	input.SetDoneFunc(func(key tcell.Key) {
+		if key != tcell.KeyEnter {
+			return
+		}
+		message.Message(engine, "ooc", input.GetText(), "Guest", session)
+		input.SetText("")
+	})
+	grid := tview.NewGrid().
+		SetRows(0, 1).
+		SetColumns(0).
+		AddItem(message.GetChatLog(session), 0, 0, 1, 1, 0, 0, false).
+		AddItem(input, 1, 0, 1, 1, 0, 0, true)
+
+	return grid
+}
+```
+And let's breakdown each line in order
+
 ```go
 message := akevitt.FetchPluginUnsafe[*plugins.MessagePlugin](engine)
-input := tview.NewInputField()
-input.SetDoneFunc(func(key tcell.Key) {
-	if key != tcell.KeyEnter {
-		return
-	}
-	message.Message(engine, "ooc", input.GetText(), "Guest", session)
-	input.SetText("")
-})
-grid := tview.NewGrid().
-	SetRows(0, 1).
-	SetColumns(0).
-	AddItem(message.GetChatLog(session), 0, 0, 1, 1, 0, 0, false).
-	AddItem(input, 1, 0, 1, 1, 0, 0, true)
-
-return grid
-```
+``` what it does, essentially fetches the plugin based on type and returns it back. `Unsafe` means, panic if that plugin is not present.
