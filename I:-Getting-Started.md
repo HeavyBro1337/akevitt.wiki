@@ -45,7 +45,7 @@ func main() {
     NewEngine().
     AddPlugin(plugins.NewMessagePlugin(false, nil, "")).
     UseRootUI(root).
-    UseBind(":2222"). // Bind engine instance to 0.0.0.0:2222
+    UseBind(":1999"). // Bind engine instance to 0.0.0.0:1999
     UseSpawnRoom(&spawn).
     Finish()
   log.Fatal(app.Run())
@@ -76,8 +76,63 @@ With that in mind, and continuing from the above code: the `root()` function is 
 
 ## Connecting to the server
 
-If you're running the server locally, you can simply run `ssh -p 1999 localhost` and see the result.
+If you're running the server locally on Linux, you can simply run `ssh -p 1999 localhost` and see the result.
 
-[Screenshot]
+![Screenshot showing the hello world example](https://i.imgur.com/6vX75bn.png)
 
 If you are new to SSH and getting errors such as "permission denied," you should acquaint yourself with the basics of using SSH clients. As SSH is an encrypted protocol, it works slightly differently from Telnet that's far more commonly used in other MUD systems.
+
+# Setting up a chat system
+
+Building on the code from above, we include the `MessagePlugin` in the `root()` function. In order to use it, you generally want to use `akevitt.FetchPluginUnsafe[T](engine)` over `akevitt.FetchPlugin[T](engine)`, because it panics only when it is not included in the engine. There's also no need to handle errors. Here's how we are going to change our `root()` function now to expand our example project with chat functionality.
+
+```go
+func root(engine *akevitt.Akevitt, session *akevitt.ActiveSession) tview.Primitive {
+  // Fetch the plugin, of which functions are to be used in the function
+  message := akevitt.FetchPluginUnsafe[*plugins.MessagePlugin](engine)
+
+  // We set up a UI using tview, where we can type stuff and see what is received by us
+  input := tview.NewInputField()
+  input.SetDoneFunc(func(key tcell.Key) {
+    if key != tcell.KeyEnter {
+      return
+    }
+    // This is the important line, with akevitt API from the messaging plugin
+    message.Message(engine, "ooc", input.GetText(), "Guest", session)
+    input.SetText("")
+  })
+  grid := tview.NewGrid().
+          SetRows(0, 1).
+          SetColumns(0).
+          // The other important line with akevitt API. As you'd expect, it shows the chat log.
+          AddItem(message.GetChatLog(session), 0, 0, 1, 1, 0, 0, false).
+          AddItem(input, 1, 0, 1, 1, 0, 0, true)
+
+  return grid
+}
+```
+
+Let's break down the following line:
+
+```go
+message.Message(engine, "ooc", input.GetText(), "Guest", session)
+```
+
+As you can imagine, the `Message()` function is how one transmits messages in akevitt. It is the most straightforward API to use to implement any kind of communication system in a MUD. Here's what the arguments mean:
+1. **`engine`**: The akevitt engine pointer is passed to the function. All API in akevitt needs a pointer to the engine, to do things like clear dead sessions and other important functions.
+2. **`"ooc"`**: This is the channel name. This is where the message is going to be transmitted, and people who have access to the channel will be able to view the message.
+3. **`input.GetText()`**: Not tremendously mysterious. This is the message from our tview input field.
+4. **`"Guest"`**: Nickname of the sender, presumably your player character's name or your account's username.
+5. **`session`**: Keeping track of where the message came from to avoid deadlocks.
+
+The other lines are best explained through tview documentation, as alluded to earlier, but the essence of what's been done is not too difficult to understand. We set up an input field through `tview.NewInputField()`, because obviously you need to type the text somewhere, and then a tview grid where we can logically arrange our UI.
+
+```go
+AddItem(message.GetChatLog(session), 0, 0, 1, 1, 0, 0, false).
+```
+
+The line above places the chat logs into our UI, using `message.GetChatLog(session)`. That way we can see messages from ourselves and other clients. As we can see, nothing more is needed from us; no dealing with synchronicity, database management, or other infrastructure problems. We just invoke the API and the rest is done for us.
+
+![Screenshot of the OOC chat implementation](https://i.imgur.com/Ekzj2kZ.png)
+
+Now we have a functional chat system. A client that connects is going to be presented with the above interface, where at the bottom they can type text, and the chat is going to be shown to them at the top. In just a few lines of API and using a standard TUI creation package, we made a mostly functional chat program.
