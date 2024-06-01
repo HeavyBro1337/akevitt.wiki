@@ -4,8 +4,8 @@ In this _Getting Started_ guide, we will go from start to finish of installing a
 
 First things first, we start a new project in Go. Make a new directory, and run `go mod init github.com/USERNAME/YOUR_MUD_NAME`, or however else you wish to initialise the project. If you are new to Go: this is a standard way of initiating a project, in Go.
 
-For Akevitt SSH-based sessions, we also need to create RSA keys using `ssh-keygen` command. Make sure to place it under the project folder.
-By default, Akevitt looks up for `id_rsa`
+For the akevitt server, we also need to create a key pair using `ssh-keygen` command. Make sure to place in the project directory.
+By default, Akevitt looks in `id_rsa`
 
 Next, run `go get github.com/IvanKorchmit/akevitt`. akevitt is a library, since the engine elements do not need to be used directly. With its API, you can achieve almost everything you need.
 
