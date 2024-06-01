@@ -80,4 +80,4 @@ If you're running the server locally, you can simply run `ssh -p 1999 localhost`
 
 [Screenshot]
 
-If you are new to SSH and getting errors such as "permission denied," you should acquaint yourself with the basics of using SSH clients. As SSH is an encrypted protocol, it works slightly differently than Telnet.
+If you are new to SSH and getting errors such as "permission denied," you should acquaint yourself with the basics of using SSH clients. As SSH is an encrypted protocol, it works slightly differently from Telnet that's far more commonly used in other MUD systems.
