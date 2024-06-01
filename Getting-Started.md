@@ -78,6 +78,6 @@ With that in mind, and continuing from the above code: the `root()` function is 
 
 If you're running the server locally, you can simply run `ssh -p 1999 localhost` and see the result.
 
-<Screenshot>
+[Screenshot]
 
 If you are new to SSH and getting errors such as "permission denied," you should acquaint yourself with the basics of using SSH clients. As SSH is an encrypted protocol, it works slightly differently than Telnet.
