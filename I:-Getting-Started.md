@@ -136,3 +136,5 @@ The line above places the chat logs into our UI, using `message.GetChatLog(sessi
 ![Screenshot of the OOC chat implementation](https://i.imgur.com/Ekzj2kZ.png)
 
 Now we have a functional chat system. A client that connects is going to be presented with the above interface, where at the bottom they can type text, and the chat is going to be shown to them at the top. In just a few lines of API and using a standard TUI creation package, we made a mostly functional chat program.
+
+The way API functions is the same across the board as well. You always pass the engine pointer, to let akevitt know what you are dealing with, and a session, so it keeps track of clients.
